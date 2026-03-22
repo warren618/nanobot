@@ -78,13 +78,14 @@ class WhatsAppChannel(BaseChannel):
             except asyncio.CancelledError:
                 break
             except Exception as e:
+                logger.warning("WhatsApp bridge connection error: {}", e)
+            finally:
                 self._connected = False
                 self._ws = None
-                logger.warning("WhatsApp bridge connection error: {}", e)
 
-                if self._running:
-                    logger.info("Reconnecting in 5 seconds...")
-                    await asyncio.sleep(5)
+            if self._running:
+                logger.info("Reconnecting in 5 seconds...")
+                await asyncio.sleep(5)
 
     async def stop(self) -> None:
         """Stop the WhatsApp channel."""
